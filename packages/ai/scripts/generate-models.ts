@@ -235,7 +235,7 @@ const NVIDIA_NIM_UNSUPPORTED_MODELS = new Set([
 	"upstage/solar-10.7b-instruct",
 ]);
 const ZAI_TOOL_STREAM_UNSUPPORTED_MODELS = new Set(["glm-4.5", "glm-4.5-air", "glm-4.5-flash", "glm-4.5v"]);
-const ZAI_GLM52_THINKING_LEVEL_MAP = {
+const ZAI_REASONING_EFFORT_THINKING_LEVEL_MAP = {
 	minimal: null,
 	low: "high",
 	medium: "high",
@@ -1692,7 +1692,7 @@ async function loadModelsDevData(): Promise<Model<any>[]> {
 				if (m.tool_call !== true) continue;
 				const supportsImage = m.modalities?.input?.includes("image");
 
-				const isGlm52 = modelId === "glm-5.2";
+				const supportsReasoningEffort = modelId === "glm-5.2" || modelId === "glm-5.3";
 				const referenceCost = data.zai?.models[modelId]?.cost ?? m.cost;
 
 				models.push({
@@ -1702,7 +1702,7 @@ async function loadModelsDevData(): Promise<Model<any>[]> {
 					provider,
 					baseUrl,
 					reasoning: m.reasoning === true,
-					...(isGlm52 ? { thinkingLevelMap: ZAI_GLM52_THINKING_LEVEL_MAP } : {}),
+					...(supportsReasoningEffort ? { thinkingLevelMap: ZAI_REASONING_EFFORT_THINKING_LEVEL_MAP } : {}),
 					input: supportsImage ? ["text", "image"] : ["text"],
 					cost: {
 						input: referenceCost?.input || 0,
@@ -1713,7 +1713,7 @@ async function loadModelsDevData(): Promise<Model<any>[]> {
 					compat: {
 						supportsDeveloperRole: false,
 						thinkingFormat: "zai",
-						...(isGlm52 ? { supportsReasoningEffort: true } : {}),
+						...(supportsReasoningEffort ? { supportsReasoningEffort: true } : {}),
 						...(!ZAI_TOOL_STREAM_UNSUPPORTED_MODELS.has(modelId) ? { zaiToolStream: true } : {}),
 					},
 					contextWindow: m.limit?.context || 4096,
